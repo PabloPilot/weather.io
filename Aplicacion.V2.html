@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Meteorológico para Pilotos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark {
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        .container {
+            max-width: 800px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        body.dark .card {
+            background-color: #2d3748;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+        }
+        h1, h2 {
+            font-weight: 700;
+        }
+        hr {
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            border-color: #e5e7eb;
+        }
+        body.dark hr {
+            border-color: #4a5568;
+        }
+        .favorite-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .favorite-btn:hover {
+            transform: scale(1.1);
+        }
+        .favorite-list-btn {
+            background-color: #e5e7eb;
+            color: #4b5563;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .favorite-list-btn:hover {
+            background-color: #d1d5db;
+        }
+        body.dark .favorite-list-btn {
+            background-color: #4a5568;
+            color: #e2e8f0;
+        }
+        body.dark .favorite-list-btn:hover {
+            background-color: #636b77;
+        }
+        .dark-mode-toggle {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .dark-mode-toggle:hover {
+            transform: scale(1.1);
+        }
+        .text-gray-200 { color: #e2e8f0; }
+        .text-gray-400 { color: #a0aec0; }
+        .text-gray-800 { color: #2d3748; }
+        .bg-gray-700 { background-color: #4a5568; }
+        body.dark .text-gray-500 { color: #a0aec0; }
+        body.dark .bg-gray-200 { background-color: #4a5568; }
+        body.dark .text-gray-500 { color: #a0aec0; }
+        body.dark .text-red-500 { color: #f56565; }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 flex items-center justify-center min-h-screen p-4">
+    <div class="container mx-auto p-6 card dark:bg-gray-800 dark:text-gray-200">
+        <div class="flex justify-between items-center mb-4">
+            <h1 class="text-3xl font-bold text-center flex-grow text-gray-800 dark:text-gray-200">Reporte Meteorológico</h1>
+            <button id="dark-mode-toggle" class="dark-mode-toggle p-2 rounded-full bg-gray-200 dark:bg-gray-700">
+                <!-- Icono de sol -->
+                <svg id="sun-icon" class="w-6 h-6 text-yellow-500" fill="currentColor" viewBox="0 0 20 20" style="display:none;">
+                    <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM2 10a8 8 0 1116 0 8 8 0 01-16 0z" clip-rule="evenodd" fill-rule="evenodd"></path>
+                    <path d="M10 3a1 1 0 011 1v1a1 1 0 11-2 0V4a1 1 0 011-1zM10 15a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM16 10a1 1 0 011 1h1a1 1 0 110-2h-1a1 1 0 01-1 1zM2 10a1 1 0 011 1H2a1 1 0 110-2h1a1 1 0 011 1zM13.5 6.5a1 1 0 011.414 0l.707.707a1 1 0 01-1.414 1.414L13.5 7.914a1 1 0 010-1.414zM4.385 15.615a1 1 0 011.414 0L6.506 16.993a1 1 0 01-1.414 1.414l-1.414-1.414a1 1 0 010-1.414zM16.993 6.506a1 1 0 010-1.414l1.414-1.414a1 1 0 011.414 1.414l-1.414 1.414a1 1 0 01-1.414 0zM7.914 13.5a1 1 0 010 1.414l-1.414 1.414a1 1 0 01-1.414-1.414l1.414-1.414a1 1 0 011.414 0z"></path>
+                </svg>
+                <!-- Icono de luna -->
+                <svg id="moon-icon" class="w-6 h-6 text-blue-500" fill="currentColor" viewBox="0 0 20 20" style="display:none;">
+                    <path d="M17.293 13.293a1 1 0 01-1.414 0L12 9.414l-3.879 3.879a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clip-rule="evenodd" fill-rule="evenodd"></path>
+                    <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zM10 15a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM16 10a1 1 0 011 1h1a1 1 0 110-2h-1a1 1 0 01-1 1zM2 10a1 1 0 011 1H2a1 1 0 110-2h1a1 1 0 011 1zM13.5 6.5a1 1 0 011.414 0l.707.707a1 1 0 01-1.414 1.414L13.5 7.914a1 1 0 010-1.414zM4.385 15.615a1 1 0 011.414 0L6.506 16.993a1 1 0 01-1.414 1.414l-1.414-1.414a1 1 0 010-1.414zM16.993 6.506a1 1 0 010-1.414l1.414-1.414a1 1 0 011.414 1.414l-1.414 1.414a1 1 0 01-1.414 0zM7.914 13.5a1 1 0 010 1.414l-1.414 1.414a1 1 0 01-1.414-1.414l1.414-1.414a1 1 0 011.414 0z"></path>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="mb-2 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <input type="text" id="airport-icao" placeholder="Código ICAO (ej: SVMI)" class="p-3 border rounded-lg w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            <button id="search-btn" class="bg-blue-600 text-white p-3 rounded-lg w-full sm:w-auto hover:bg-blue-700 transition duration-300">Buscar</button>
+        </div>
+        
+        <p id="error-message" class="text-center text-red-500 text-sm mt-2 mb-4"></p>
+
+        <p class="text-center italic mb-4 text-sm text-gray-500 dark:text-gray-400">
+            Ingresa un código ICAO de Venezuela.
+        </p>
+
+        <hr>
+
+        <h2 class="text-xl font-semibold mb-2">Mis Aeropuertos Favoritos</h2>
+        <div id="favorites-list" class="flex flex-wrap gap-2 mb-6">
+            <!-- Los botones de favoritos se renderizarán aquí -->
+        </div>
+
+        <hr>
+
+        <h2 class="text-xl font-semibold mb-2">METAR simplificado</h2>
+        <p class="bg-gray-200 p-3 rounded-lg font-mono text-sm break-all dark:bg-gray-700 dark:text-gray-200">
+            <span id="metar">Esperando búsqueda...</span>
+        </p>
+
+        <h2 class="text-xl font-semibold mt-6 mb-2">Detalle de los datos</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-gray-800 dark:text-gray-200">
+            <p class="flex items-center"><b>Código ICAO:</b> <span id="icao" class="ml-2">Cargando...</span></p>
+            <p><b>Hora de reporte:</b> <span id="time">Cargando...</span></p>
+            <p><b>Viento:</b> <span id="wind">Cargando...</span></p>
+            <p><b>Ráfagas de Viento:</b> <span id="gusts">No reportado</span></p>
+            <p><b>Visibilidad:</b> <span id="visibility">Cargando...</span></p>
+            <p><b>Nubes:</b> <span id="clouds">Cargando...</span></p>
+            <p><b>Fenómenos:</b> <span id="weather-phenomena">Cargando...</span></p>
+            
+            <p><b>Temperatura (&deg;C):</b> <span id="temp-c" class="ml-2">Cargando...</span></p>
+            <p><b>Temperatura (&deg;F):</b> <span id="temp-f" class="ml-2">Cargando...</span></p>
+            
+            <p><b>Punto de Rocío (&deg;C):</b> <span id="dewpoint" class="ml-2">Cargando...</span></p>
+            <p><b>Humedad relativa:</b> <span id="humidity" class="ml-2">Cargando...</span></p>
+            <p><b>Presión (hPa):</b> <span id="pressure-hpa" class="ml-2">Cargando...</span></p>
+            <p><b>Presión (inHg):</b> <span id="pressure-inhg" class="ml-2">Cargando...</span></p>
+        </div>
+    </div>
+
+    <script>
+    // Clave API para el servicio meteorológico
+    const apiKey = 'e9182385f4de6d19709313dfaa062757';
+    // Clave para el localStorage
+    const favoritesKey = 'pilotWeatherFavorites';
+    const themeKey = 'pilotWeatherTheme';
+
+    // Base de datos de aeropuertos de Venezuela con sus coordenadas
+    const venezuelaAirports = {
+      // Aeropuertos Principales
+      "SVMI": { name: "Aeropuerto Internacional de Maiquetía Simón Bolívar", lat: 10.6053, lon: -66.9930 },
+      "SVVA": { name: "Aeropuerto Internacional Arturo Michelena", lat: 10.1492, lon: -67.9255 },
+      "SVBC": { name: "Aeropuerto Internacional José Antonio Anzoátegui", lat: 10.1492, lon: -67.9255 },
+      "SVSO": { name: "Aeropuerto Internacional Santiago Mariño", lat: 10.9167, lon: -63.9611 },
+      "SVBM": { name: "Aeropuerto de Barinas", lat: 8.6333, lon: -70.2167 },
+      "SVCJ": { name: "Aeropuerto Internacional Josefa Camejo", lat: 11.7806, lon: -70.1511 },
+      "SVMD": { name: "Aeropuerto Alberto Carnevalli", lat: 8.5714, lon: -71.1683 },
+      "SVPA": { name: "Aeropuerto Las Flecheras", lat: 7.9167, lon: -66.0833 },
+      "SVPM": { name: "Aeropuerto Internacional Manuel Piar", lat: 8.2833, lon: -62.8333 },
+      "SVSA": { name: "Aeropuerto Internacional Santo Domingo", lat: 7.7667, lon: -71.6000 },
+      "SVAT": { name: "Aeropuerto San Antonio del Táchira", lat: 7.8447, lon: -72.4339 },
+      "SVBL": { name: "Aeropuerto Internacional Jacinto Lara", lat: 10.0400, lon: -69.3497 },
+      "SVCS": { name: "Aeropuerto de Ciudad Bolívar", lat: 8.1250, lon: -63.5358 },
+      "SVFM": { name: "Aeropuerto Generalísimo Francisco de Miranda (La Carlota)", lat: 10.4851, lon: -66.8647 },
+      "SVKM": { name: "Aeropuerto de Santa Elena de Uairén", lat: 4.5458, lon: -61.1394 },
+      "SVZL": { name: "Aeropuerto Internacional La Chinita", lat: 10.5583, lon: -71.7167 },
+      
+      // Aeropuertos Adicionales y Regionales (lista extendida y corregida)
+      "SVGD": { name: "Aeropuerto de Güiria", lat: 10.5736, lon: -62.3025 },
+      "SVSM": { name: "Aeropuerto Internacional Simón Bolívar", lat: 10.4561, lon: -66.8622 },
+      "SVCP": { name: "Aeropuerto de Canaima", lat: 6.2239, lon: -62.8361 },
+      "SVVL": { name: "Aeropuerto de Valera", lat: 9.3361, lon: -70.5847 },
+      "SVIG": { name: "Aeropuerto San Ignacio de Yuruaní", lat: 4.4519, lon: -61.0847 },
+      "SVJA": { name: "Aeropuerto de Jajó", lat: 9.4975, lon: -70.5639 },
+      "SVEJ": { name: "Aeropuerto de El Jobito", lat: 10.0381, lon: -63.5133 },
+      "SVMR": { name: "Aeropuerto de Morón", lat: 10.4903, lon: -68.2117 },
+      "SVPO": { name: "Aeropuerto de Palmar de Ocoa", lat: 7.7472, lon: -67.5750 },
+      "SVOO": { name: "Aeropuerto Elorza", lat: 7.0706, lon: -69.6014 },
+      "SVAS": { name: "Aeropuerto de Apure", lat: 7.8867, lon: -67.4333 },
+      "SVGT": { name: "Aeropuerto de Guasdualito", lat: 7.2347, lon: -70.7303 },
+      "SVPC": { name: "Aeropuerto de Puerto Ayacucho", lat: 5.6456, lon: -67.6042 },
+      "SVPZ": { name: "Aeropuerto de Puerto Ordaz", lat: 8.2833, lon: -62.8333 },
+      "SVSE": { name: "Aeropuerto de San Rafael", lat: 9.1725, lon: -67.3572 },
+      "SVTC": { name: "Aeropuerto de Táchira", lat: 7.8447, lon: -72.4339 },
+      "SVUP": { name: "Aeropuerto Uriman", lat: 5.4333, lon: -62.3333 },
+      "SVZ": { name: "Aeropuerto de Santa Bárbara del Zulia", lat: 8.9500, lon: -71.9333 },
+      "SVER": { name: "Aeropuerto de El Vigía", lat: 8.60833, lon: -71.65833 },
+      "SVJM": { name: "Aeropuerto de El Juncal", lat: 9.4795, lon: -62.665 },
+      "SVIZ": { name: "Aeropuerto de La Isabela", lat: 10.1583, lon: -67.8917 },
+      "SVNU": { name: "Aeropuerto de Numar", lat: 7.6167, lon: -69.3083 },
+      "SVSN": { name: "Aeropuerto de San Fernando de Apure", lat: 7.8867, lon: -67.4333 },
+      "SVST": { name: "Aeropuerto de San Juan de los Morros", lat: 9.897, lon: -67.3582 },
+      "SVTM": { name: "Aeropuerto de Tumeremo", lat: 7.2833, lon: -61.4667 },
+      "SVRD": { name: "Aeropuerto de Puerto La Cruz", lat: 10.2225, lon: -64.7167 },
+      "SVPB": { name: "Aeropuerto de Puerto Berrío", lat: 6.4714, lon: -74.3986 },
+      "SVPD": { name: "Aeropuerto de Pedernales", lat: 9.9667, lon: -62.1333 },
+      "SVPJ": { name: "Aeropuerto de Píritu", lat: 10.05, lon: -68.25 },
+      "SVQG": { name: "Aeropuerto de San Juan de Colón", lat: 8.0167, lon: -72.3333 },
+      "SVSG": { name: "Aeropuerto de San Félix", lat: 8.3333, lon: -62.65 },
+      "SVIC": { name: "Aeropuerto de Icabaru", lat: 4.3167, lon: -61.2667 },
+      "SVPY": { name: "Aeropuerto de Pto. Ayacucho", lat: 5.6456, lon: -67.6042 },
+      "SVQB": { name: "Aeropuerto de Guasdalito", lat: 7.2347, lon: -70.7303 },
+      "SVQS": { name: "Aeropuerto de San Cristóbal", lat: 7.7667, lon: -72.2333 },
+      "SVTA": { name: "Aeropuerto de Tucupita", lat: 9.0667, lon: -62.05 },
+      "SVYC": { name: "Aeropuerto de Yapacana", lat: 3.3, lon: -66.8667 },
+      "SVYG": { name: "Aeropuerto de Yaguaraparo", lat: 10.45, lon: -62.7 },
+      "SVYS": { name: "Aeropuerto de Yaracal", lat: 10.7042, lon: -68.4283 },
+      "SVYT": { name: "Aeropuerto de Yaritagua", lat: 10.05, lon: -69.1167 },
+      
+      // Aeropuertos Menores
+      "SVAB": { name: "Aeropuerto de Barinas", lat: 8.6333, lon: -70.2167 },
+      "SVCA": { name: "Aeropuerto de Canaima", lat: 6.2239, lon: -62.8361 },
+      "SVCR": { name: "Aeropuerto de Carora", lat: 10.15, lon: -70.0667 },
+      "SVJE": { name: "Aeropuerto de Jajó", lat: 9.4975, lon: -70.5639 },
+      "SVJU": { name: "Aeropuerto de El Juncal", lat: 9.4795, lon: -62.665 },
+      "SVMP": { name: "Aeropuerto Metropolitano", lat: 10.1330, lon: -66.7882 },
+      "SVLI": { name: "Aeropuerto de La Isabela", lat: 10.1583, lon: -67.8917 },
+      "SVMA": { name: "Aeropuerto de Maracay", lat: 10.2333, lon: -67.6333 },
+      "SVMO": { name: "Aeropuerto de Morón", lat: 10.4903, lon: -68.2117 },
+      "SVNA": { name: "Aeropuerto de Numar", lat: 7.6167, lon: -69.3083 },
+      "SVOC": { name: "Aeropuerto de Ocumare del Tuy", lat: 10.1089, lon: -66.6917 },
+      "SVOI": { name: "Aeropuerto de Orocué", lat: 4.5458, lon: -61.1394 },
+      "SVOJ": { name: "Aeropuerto de Orocué", lat: 4.5458, lon: -61.1394 },
+      "SVOR": { name: "Aeropuerto de Orocué", lat: 4.5458, lon: -61.1394 },
+      "SVPR": { name: "Aeropuerto de Puerto La Cruz", lat: 10.2225, lon: -64.7167 },
+      "SVPS": { name: "Aeropuerto de Puerto La Cruz", lat: 10.2225, lon: -64.7167 },
+      "SVPU": { name: "Aeropuerto de Puerto Ordaz", lat: 8.2833, lon: -62.8333 },
+      "SVRA": { name: "Aeropuerto de San Rafael", lat: 9.1725, lon: -67.3572 },
+      "SVRS": { name: "Aeropuerto de San Rafael", lat: 9.1725, lon: -67.3572 },
+      "SVSE": { name: "Aeropuerto de San Rafael", lat: 9.1725, lon: -67.3572 },
+      "SVSP": { name: "Aeropuerto de San Pedro de Lloc", lat: -7.4208, lon: -79.6203 },
+      "SVST": { name: "Aeropuerto de San Juan de los Morros", lat: 9.897, lon: -67.3582 },
+      "SVTE": { name: "Aeropuerto de Tumeremo", lat: 7.2833, lon: -61.4667 },
+      "SVTM": { name: "Aeropuerto de Tumeremo", lat: 7.2833, lon: -61.4667 },
+      "SVTO": { name: "Aeropuerto de Tumeremo", lat: 7.2833, lon: -61.4667 },
+      "SVTR": { name: "Aeropuerto de Tumeremo", lat: 7.2833, lon: -61.4667 },
+      "SVTS": { name: "Aeropuerto de Tumeremo", lat: 7.2833, lon: -61.4667 },
+      "SVUC": { name: "Aeropuerto de Uriman", lat: 5.4333, lon: -62.3333 },
+      "SVUS": { name: "Aeropuerto de Uriman", lat: 5.4333, lon: -62.3333 },
+      "SVV": { name: "Aeropuerto de Valera", lat: 9.3361, lon: -70.5847 },
+      "SVVV": { name: "Aeropuerto de Valera", lat: 9.3361, lon: -70.5847 },
+      "SVYC": { name: "Aeropuerto de Yapacana", lat: 3.3, lon: -66.8667 },
+      "SVYG": { name: "Aeropuerto de Yaguaraparo", lat: 10.45, lon: -62.7 },
+      "SVYS": { name: "Aeropuerto de Yaracal", lat: 10.7042, lon: -68.4283 },
+      "SVYT": { name: "Aeropuerto de Yaritagua", lat: 10.05, lon: -69.1167 }
+    };
+
+    // Mapeo de condiciones climáticas de la API de OpenWeatherMap a códigos METAR
+    const weatherConditionsMap = {
+        'Thunderstorm': 'TS',
+        'Drizzle': 'DZ',
+        'Rain': 'RA',
+        'Snow': 'SN',
+        'Mist': 'BR',
+        'Fog': 'FG',
+        'Haze': 'HZ',
+        'Smoke': 'FU',
+        'Sand': 'SA',
+        'Dust': 'DU',
+        'Volcanic Ash': 'VA',
+        'Squall': 'SQ',
+        'Tornado': 'FC'
+    };
+
+    const errorMessageElement = document.getElementById('error-message');
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    const sunIcon = document.getElementById('sun-icon');
+    const moonIcon = document.getElementById('moon-icon');
+
+    function displayError(message) {
+        errorMessageElement.innerText = message;
+    }
+
+    // Lógica del Dark Mode
+    function enableDarkMode() {
+        document.body.classList.add('dark');
+        document.body.classList.remove('bg-gray-100');
+        document.body.classList.add('bg-gray-900');
+        sunIcon.style.display = 'block';
+        moonIcon.style.display = 'none';
+        localStorage.setItem(themeKey, 'dark');
+    }
+
+    function disableDarkMode() {
+        document.body.classList.remove('dark');
+        document.body.classList.remove('bg-gray-900');
+        document.body.classList.add('bg-gray-100');
+        sunIcon.style.display = 'none';
+        moonIcon.style.display = 'block';
+        localStorage.setItem(themeKey, 'light');
+    }
+
+    function toggleDarkMode() {
+        if (document.body.classList.contains('dark')) {
+            disableDarkMode();
+        } else {
+            enableDarkMode();
+        }
+    }
+
+    function initTheme() {
+        const storedTheme = localStorage.getItem(themeKey);
+        if (storedTheme === 'dark' || (!storedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            enableDarkMode();
+        } else {
+            disableDarkMode();
+        }
+    }
+
+    darkModeToggle.addEventListener('click', toggleDarkMode);
+
+    function getFavorites() {
+        const favorites = localStorage.getItem(favoritesKey);
+        return favorites ? JSON.parse(favorites) : [];
+    }
+
+    function saveFavorites(favorites) {
+        localStorage.setItem(favoritesKey, JSON.stringify(favorites));
+        renderFavorites();
+    }
+
+    function addFavorite(icaoCode) {
+        const favorites = getFavorites();
+        if (!favorites.includes(icaoCode)) {
+            favorites.push(icaoCode);
+            saveFavorites(favorites);
+        }
+    }
+
+    function removeFavorite(icaoCode) {
+        let favorites = getFavorites();
+        favorites = favorites.filter(fav => fav !== icaoCode);
+        saveFavorites(favorites);
+    }
+
+    function renderFavorites() {
+        const favoritesList = document.getElementById('favorites-list');
+        favoritesList.innerHTML = '';
+        
+        const favorites = getFavorites();
+        favorites.forEach(icao => {
+            const button = document.createElement('button');
+            button.className = 'favorite-list-btn';
+            button.innerText = icao;
+            button.addEventListener('click', () => {
+                fetchWeatherData(icao);
+            });
+            favoritesList.appendChild(button);
+        });
+    }
+
+    function fetchWeatherData(icaoCode) {
+      displayError('');
+
+      const upperCaseIcao = icaoCode.toUpperCase();
+      const airport = venezuelaAirports[upperCaseIcao];
+      
+      if (!airport) {
+        displayError(`Error: El código ICAO "${icaoCode}" no es válido. Por favor, verifica el código.`);
+        return;
+      }
+
+      const apiUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${airport.lat}&lon=${airport.lon}&appid=${apiKey}&units=metric`;
+
+      fetch(apiUrl)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`Error de la API: ${response.statusText}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          const temperatureC = data.main.temp;
+          const humidity = data.main.humidity;
+          
+          // Cálculo del punto de rocío
+          const a = 17.27;
+          const b = 237.7;
+          const alpha = ((a * temperatureC) / (b + temperatureC)) + Math.log(humidity / 100);
+          const dewPointC = Math.round((b * alpha) / (a - alpha));
+          
+          const temperatureF = (temperatureC * 9/5) + 32;
+          
+          const windSpeedMps = data.wind.speed;
+          const windDeg = data.wind.deg;
+          const windSpeedKnots = (windSpeedMps * 1.944).toFixed(0);
+
+          const windGustsMps = data.wind.gust;
+          const windGustsKnots = windGustsMps ? (windGustsMps * 1.944).toFixed(0) : null;
+          
+          const visibilityMeters = data.visibility;
+          let visibilityDisplay;
+          let visibilityMetar;
+
+          if (visibilityMeters === 10000) {
+            visibilityDisplay = 'Visibilidad excelente (10 km)';
+            visibilityMetar = '9999';
+          } else {
+            const visibilityMiles = (visibilityMeters / 1609.34).toFixed(1);
+            visibilityDisplay = `${visibilityMiles} SM`;
+            visibilityMetar = `${(visibilityMeters/1609.34).toFixed(1)}SM`;
+          }
+          
+          const pressureHpa = data.main.pressure;
+          const pressureInchesHg = (pressureHpa * 0.02953).toFixed(2);
+
+          let cloudCoverage = data.clouds.all;
+          let cloudReport = 'CLR';
+          const cloudHeight = '030';
+          
+          if (cloudCoverage > 87) {
+              cloudReport = `OVC${cloudHeight}`;
+          } else if (cloudCoverage > 50) {
+              cloudReport = `BKN${cloudHeight}`;
+          } else if (cloudCoverage > 25) {
+              cloudReport = `SCT${cloudHeight}`;
+          } else if (cloudCoverage > 0) {
+              cloudReport = `FEW${cloudHeight}`;
+          }
+
+          const weatherMain = data.weather[0].main;
+          const weatherPhenomenaCode = weatherConditionsMap[weatherMain] || '';
+          const weatherPhenomenaDescription = data.weather[0].description;
+          
+          const now = new Date();
+          const day = now.getUTCDate().toString().padStart(2, '0');
+          const hour = now.getUTCHours().toString().padStart(2, '0');
+          const minute = now.getUTCMinutes().toString().padStart(2, '0');
+          const metarTime = `${day}${hour}${minute}Z`;
+
+          const direction = windDeg.toFixed(0).padStart(3, '0');
+          const speed = windSpeedKnots.padStart(2, '0');
+          let gustsPart = '';
+          if (windGustsKnots && parseInt(windGustsKnots) > parseInt(windSpeedKnots)) {
+              gustsPart = `G${windGustsKnots.padStart(2, '0')}`;
+          }
+          const windMetar = `${direction}${speed}${gustsPart}KT`;
+
+          const tempMetar = `${temperatureC > 0 ? temperatureC.toFixed(0).padStart(2, '0') : `M${Math.abs(temperatureC).toFixed(0).padStart(2, '0')}`}`;
+          const dewPointMetar = `${dewPointC > 0 ? dewPointC.toFixed(0).padStart(2, '0') : `M${Math.abs(dewPointC).toFixed(0).padStart(2, '0')}`}`;
+          const pressureMetar = `Q${pressureHpa}`;
+          
+          const simplifiedMetar = `${upperCaseIcao} ${metarTime} ${windMetar} ${visibilityMetar} ${weatherPhenomenaCode} ${cloudReport} ${tempMetar}/${dewPointMetar} ${pressureMetar}`;
+          
+          let cardinalDirection = '';
+          if (windDeg >= 337.5 || windDeg < 22.5) {
+              cardinalDirection = 'N';
+          } else if (windDeg >= 22.5 && windDeg < 67.5) {
+              cardinalDirection = 'NE';
+          } else if (windDeg >= 67.5 && windDeg < 112.5) {
+              cardinalDirection = 'E';
+          } else if (windDeg >= 112.5 && windDeg < 157.5) {
+              cardinalDirection = 'SE';
+          } else if (windDeg >= 157.5 && windDeg < 202.5) {
+              cardinalDirection = 'S';
+          } else if (windDeg >= 202.5 && windDeg < 247.5) {
+              cardinalDirection = 'SW';
+          } else if (windDeg >= 247.5 && windDeg < 292.5) {
+              cardinalDirection = 'W';
+          } else if (windDeg >= 292.5 && windDeg < 337.5) {
+              cardinalDirection = 'NW';
+          }
+          
+          const favorites = getFavorites();
+          const isFavorite = favorites.includes(upperCaseIcao);
+          const favoriteIcon = document.createElement('span');
+          favoriteIcon.className = 'favorite-btn ml-2';
+          favoriteIcon.innerText = isFavorite ? '★' : '⭐';
+          favoriteIcon.title = isFavorite ? 'Remover de favoritos' : 'Añadir a favoritos';
+          favoriteIcon.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (isFavorite) {
+                  removeFavorite(upperCaseIcao);
+                  favoriteIcon.innerText = '⭐';
+                  favoriteIcon.title = 'Añadir a favoritos';
+              } else {
+                  addFavorite(upperCaseIcao);
+                  favoriteIcon.innerText = '★';
+                  favoriteIcon.title = 'Remover de favoritos';
+              }
+          });
+
+          const icaoElement = document.getElementById('icao');
+          icaoElement.innerHTML = '';
+          icaoElement.innerText = upperCaseIcao;
+          icaoElement.appendChild(favoriteIcon);
+
+
+          document.getElementById('metar').innerText = simplifiedMetar;
+          document.getElementById('time').innerText = metarTime;
+          document.getElementById('wind').innerText = `${windDeg.toFixed(0)}° (${cardinalDirection}) a ${windSpeedKnots} nudos`;
+          
+          if (windGustsKnots && parseInt(windGustsKnots) > parseInt(windSpeedKnots)) {
+              document.getElementById('gusts').innerText = `${windGustsKnots} nudos`;
+          } else {
+              document.getElementById('gusts').innerText = 'No reportado';
+          }
+          
+          document.getElementById('visibility').innerText = visibilityDisplay;
+          document.getElementById('clouds').innerText = `${cloudReport} (${cloudCoverage}%)`;
+          document.getElementById('weather-phenomena').innerText = weatherPhenomenaCode ? `${weatherPhenomenaCode} - ${weatherPhenomenaDescription}` : 'No reportado';
+          
+          document.getElementById('temp-c').innerText = `${temperatureC.toFixed(1)}`;
+          document.getElementById('temp-f').innerText = `${temperatureF.toFixed(1)}`;
+          
+          // Se actualiza el innerText sin los símbolos de la unidad, ya que están en el HTML
+          document.getElementById('dewpoint').innerText = `${dewPointC}`;
+          document.getElementById('humidity').innerText = `${humidity}%`;
+          document.getElementById('pressure-hpa').innerText = `${pressureHpa}`;
+          document.getElementById('pressure-inhg').innerText = `${pressureInchesHg}`;
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          displayError('Error: No se pudieron obtener los datos. Por favor, verifica tu conexión y vuelve a intentarlo.');
+        });
+    }
+
+    document.getElementById('search-btn').addEventListener('click', () => {
+      const icaoCode = document.getElementById('airport-icao').value;
+      if (icaoCode) {
+        fetchWeatherData(icaoCode);
+      } else {
+        displayError('Por favor, ingresa un código ICAO para buscar.');
+      }
+    });
+
+    window.onload = () => {
+        initTheme();
+        renderFavorites();
+    };
+    </script>
+</body>
+</html>
